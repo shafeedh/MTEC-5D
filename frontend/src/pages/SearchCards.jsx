@@ -460,20 +460,20 @@ export default function SearchCards({ showToast }) {
         {/* Large Prominent Search Bar */}
         <div className="relative">
           <div className="relative flex items-center">
-            <Search className="w-6 h-6 text-slate-400 absolute left-4 pointer-events-none" />
+            <Search className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 absolute left-3.5 sm:left-4 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={getSearchPlaceholder()}
               autoFocus
-              className="w-full pl-13 pr-24 py-4 sm:py-4.5 rounded-2xl bg-white text-slate-900 placeholder-slate-400 font-semibold text-sm sm:text-base shadow-2xl focus:outline-none focus:ring-4 focus:ring-sky-300 transition"
+              className="w-full pl-11 sm:pl-14 pr-20 sm:pr-24 py-3.5 sm:py-4 rounded-2xl bg-white text-slate-900 placeholder-slate-400 font-semibold text-sm sm:text-base shadow-2xl focus:outline-none focus:ring-4 focus:ring-sky-300 transition"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-12 p-1.5 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition"
+                className="absolute right-12 sm:right-14 p-1.5 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -481,7 +481,7 @@ export default function SearchCards({ showToast }) {
             <button
               type="button"
               onClick={() => setShowFilters(!showFilters)}
-              className={`absolute right-3 p-2 rounded-xl border transition ${
+              className={`absolute right-2.5 sm:right-3 p-2 rounded-xl border transition ${
                 showFilters || matchMode === 'exact'
                   ? 'bg-brand-50 border-brand-300 text-brand-600'
                   : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
