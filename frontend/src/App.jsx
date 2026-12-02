@@ -26,9 +26,35 @@ function AppContent() {
   };
 
   useEffect(() => {
-    // Sync shared configuration from server (syncs laptop and phone automatically)
+    // 1. Check for 1-tap ?sync= URL config from another device (useful on hosted Vercel/Netlify)
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const syncToken = params.get('sync');
+      if (syncToken) {
+        const jsonStr = decodeURIComponent(escape(atob(syncToken.replace(/-/g, '+').replace(/_/g, '/'))));
+        const syncedCfg = JSON.parse(jsonStr);
+        if (syncedCfg && typeof syncedCfg === 'object') {
+          api.clearCache();
+          saveBackendConfig(syncedCfg);
+          showToast('Database & OCR settings synced to this device!', 'success');
+          params.delete('sync');
+          const cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+          window.history.replaceState({}, '', cleanUrl);
+          checkBackend();
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn('Sync link parse warning:', e);
+    }
+
+    // 2. Sync shared configuration from local dev server (/api-config)
     fetch('/api-config')
-      .then(r => r.json())
+      .then(async r => {
+        const ctype = r.headers.get('content-type') || '';
+        if (!r.ok || !ctype.includes('application/json')) return null;
+        return r.json();
+      })
       .then(serverCfg => {
         if (serverCfg && (serverCfg.supabaseUrl || serverCfg.gasUrl || serverCfg.ocrEngine || serverCfg.groqApiKey || serverCfg.ocrSpaceApiKey)) {
           saveBackendConfig(serverCfg);

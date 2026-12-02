@@ -209,8 +209,11 @@ export function getBackendConfig() {
   const gasUrl = (saved.gasUrl || import.meta.env.VITE_GAS_URL || '').trim();
 
   // Determine active backend:
-  // If explicitly selected, use that; otherwise auto-detect Supabase -> GAS -> Local
+  // If explicitly selected, use that (but upgrade old accidental 'local' defaults when Vercel env Supabase exists);
   let backendType = saved.backendType;
+  if (backendType === 'local' && !saved.explicitLocal && import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY) {
+    backendType = 'supabase';
+  }
   if (!backendType) {
     if (supabaseUrl && supabaseAnonKey) {
       backendType = 'supabase';

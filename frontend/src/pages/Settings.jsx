@@ -38,6 +38,7 @@ export default function Settings({ showToast, onConfigUpdated }) {
   const [isMigrating, setIsMigrating] = useState(false);
   const [migrationStatus, setMigrationStatus] = useState('');
   const [copiedSchema, setCopiedSchema] = useState(false);
+  const [copiedSyncLink, setCopiedSyncLink] = useState(false);
 
   useEffect(() => {
     const config = getBackendConfig();
@@ -77,6 +78,7 @@ export default function Settings({ showToast, onConfigUpdated }) {
       // Save current input first
       saveBackendConfig({
         backendType,
+        explicitLocal: backendType === 'local',
         supabaseUrl: cleanSupabaseUrl,
         supabaseAnonKey: supabaseAnonKey.trim(),
         gasUrl: gasUrl.trim(),
@@ -112,6 +114,7 @@ export default function Settings({ showToast, onConfigUpdated }) {
 
     saveBackendConfig({
       backendType,
+      explicitLocal: backendType === 'local',
       supabaseUrl: cleanSupabaseUrl,
       supabaseAnonKey: supabaseAnonKey.trim(),
       gasUrl: gasUrl.trim(),
@@ -163,6 +166,36 @@ export default function Settings({ showToast, onConfigUpdated }) {
     setCopiedSchema(true);
     setTimeout(() => setCopiedSchema(false), 2000);
     showToast('Schema file name copied! It is located in your project root as supabase_schema.sql', 'info');
+  };
+
+  const handleCopyPhoneSyncLink = async () => {
+    const cleanSupabaseUrl = supabaseUrl.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+    const payload = {
+      backendType,
+      explicitLocal: backendType === 'local',
+      supabaseUrl: cleanSupabaseUrl,
+      supabaseAnonKey: supabaseAnonKey.trim(),
+      gasUrl: gasUrl.trim(),
+      ocrEngine,
+      ocrSpaceApiKey: ocrSpaceApiKey.trim(),
+      groqApiKey: groqApiKey.trim(),
+      geminiApiKey: geminiApiKey.trim(),
+      preferRemote: backendType === 'gas'
+    };
+    const jsonStr = JSON.stringify(payload);
+    const token = btoa(unescape(encodeURIComponent(jsonStr)))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
+    const syncUrl = `${window.location.origin}/?sync=${token}`;
+    try {
+      await navigator.clipboard.writeText(syncUrl);
+      setCopiedSyncLink(true);
+      showToast('Phone Sync Link copied! Open it on your phone to sync Supabase & OCR in 1 tap.', 'success');
+      setTimeout(() => setCopiedSyncLink(false), 3000);
+    } catch (e) {
+      window.prompt('Copy this link and open it on your phone:', syncUrl);
+    }
   };
 
   const handleResetDemo = () => {
@@ -597,16 +630,27 @@ export default function Settings({ showToast, onConfigUpdated }) {
         </div>
 
         {/* Connection Test & Save Bar */}
-        <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={handleTestConnection}
-            disabled={isChecking}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition disabled:opacity-50"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isChecking ? 'animate-spin' : ''}`} />
-            <span>{isChecking ? 'Testing Connection...' : 'Test Connection'}</span>
-          </button>
+        <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+          <div className="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={handleTestConnection}
+              disabled={isChecking}
+              className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isChecking ? 'animate-spin' : ''}`} />
+              <span>{isChecking ? 'Testing Connection...' : 'Test Connection'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCopyPhoneSyncLink}
+              className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition"
+            >
+              {copiedSyncLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-emerald-600" />}
+              <span>{copiedSyncLink ? 'Sync Link Copied!' : 'Copy Phone Sync Link'}</span>
+            </button>
+          </div>
 
           <button
             type="submit"

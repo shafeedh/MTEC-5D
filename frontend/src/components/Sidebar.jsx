@@ -1,8 +1,15 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { Search, LayoutDashboard, Layers, Package, Smartphone, Settings, Sparkles } from 'lucide-react';
+import { getBackendConfig } from '../services/api';
 
 export default function Sidebar({ backendConnected }) {
+  const activeType = getBackendConfig().backendType;
+  const statusLabel = backendConnected
+    ? activeType === 'supabase'
+      ? 'Supabase Cloud Live'
+      : 'Google Sheets Live'
+    : 'Local Sandbox Mode';
   const navItems = [
     { to: '/search', label: 'Search Cards', icon: Search, badge: 'Quick' },
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -78,7 +85,7 @@ export default function Sidebar({ backendConnected }) {
                 backendConnected ? 'bg-emerald-500 animate-pulse' : 'bg-sky-400'
               }`}
             ></span>
-            {backendConnected ? 'Google Sheets Live' : 'Local Sandbox Mode'}
+            {statusLabel}
           </span>
           <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-mono font-bold">
             v1.0
