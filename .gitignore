@@ -1,0 +1,7 @@
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/shared-config.json
+eng.traineddata
+.DS_Store
